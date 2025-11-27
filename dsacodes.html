@@ -1,0 +1,1135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Structures Programs - Turbo C7</title>
+    <!-- html2canvas for downloading images -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        :root {
+            --bg-dark: #0d1117;
+            --sidebar-bg: #161b22;
+            --window-bg: #1e1e1e;
+            --border-color: #30363d;
+            --text-primary: #c9d1d9;
+            --text-secondary: #8b949e;
+            --accent: #58a6ff;
+            --accent-hover: #1f6feb;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-primary);
+            height: 100vh;
+            display: flex;
+            overflow: hidden;
+        }
+
+        /* Scrollbar styling */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: var(--bg-dark); }
+        ::-webkit-scrollbar-thumb { background: #30363d; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #484f58; }
+
+        /* Sidebar */
+        .sidebar {
+            width: 300px;
+            background-color: var(--sidebar-bg);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.3s ease;
+            z-index: 100;
+        }
+
+        .sidebar-header {
+            padding: 20px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .brand { font-weight: bold; color: var(--accent); font-size: 1.1rem; }
+        
+        .program-list {
+            list-style: none;
+            overflow-y: auto;
+            flex: 1;
+            padding: 10px;
+        }
+
+        .program-btn {
+            width: 100%;
+            text-align: left;
+            padding: 12px 15px;
+            background: none;
+            border: none;
+            color: var(--text-primary);
+            cursor: pointer;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            transition: background 0.2s;
+            margin-bottom: 2px;
+        }
+
+        .program-btn:hover { background-color: #21262d; }
+        .program-btn.active { background-color: #1f6feb; color: white; }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            height: 100%;
+        }
+
+        .top-bar {
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--border-color);
+            background-color: var(--bg-dark);
+        }
+
+        .hamburger {
+            display: none;
+            cursor: pointer;
+            font-size: 1.5rem;
+            color: var(--text-primary);
+            background: none;
+            border: none;
+            padding: 5px;
+        }
+
+        .action-btn {
+            background-color: #238636;
+            color: white;
+            border: 1px solid rgba(240,246,252,0.1);
+            padding: 6px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: 0.2s;
+        }
+
+        .action-btn:hover { background-color: #2ea043; }
+
+        /* Code Window Container */
+        .window-container {
+            flex: 1;
+            padding: 40px;
+            overflow-y: auto;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            background-color: #0d1117; 
+            /* Subtle pattern to make screenshot look nice */
+            background-image: radial-gradient(#30363d 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+
+        .mac-window {
+            width: 100%;
+            max-width: 900px;
+            background-color: var(--window-bg);
+            border-radius: 12px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+            border: 1px solid #333;
+            overflow: hidden;
+            margin-bottom: 40px;
+        }
+
+        .window-header {
+            background-color: #252526;
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            border-bottom: 1px solid #333;
+        }
+
+        .dots { display: flex; gap: 8px; margin-right: 20px; }
+        .dot { width: 12px; height: 12px; rounded-full; border-radius: 50%; }
+        .red { background-color: #ff5f56; }
+        .yellow { background-color: #ffbd2e; }
+        .green { background-color: #27c93f; }
+
+        .filename {
+            flex: 1;
+            text-align: center;
+            font-family: 'Menlo', 'Consolas', monospace;
+            font-size: 0.9rem;
+            color: #888;
+            margin-right: 50px; /* Balance dots */
+        }
+
+        .code-area {
+            padding: 20px;
+            font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+            font-size: 14px;
+            line-height: 1.6;
+            white-space: pre;
+            overflow-x: auto;
+            color: #d4d4d4;
+            background-color: #1e1e1e;
+        }
+
+        /* Syntax Highlighting Colors (VS Code Dark inspired) */
+        .token-directive { color: #c586c0; } /* #include, #define */
+        .token-type { color: #569cd6; } /* int, void, char */
+        .token-keyword { color: #c586c0; } /* return, if, while */
+        .token-func { color: #dcdcaa; } /* printf, main */
+        .token-string { color: #ce9178; } /* "string" */
+        .token-number { color: #b5cea8; } /* 123 */
+        .token-comment { color: #6a9955; font-style: italic; } /* // comment */
+        .token-operator { color: #d4d4d4; }
+        .token-header { color: #ce9178; } /* <stdio.h> */
+
+        .line-num {
+            display: inline-block;
+            width: 35px;
+            color: #858585;
+            text-align: right;
+            margin-right: 15px;
+            user-select: none;
+            border-right: 1px solid #333;
+            padding-right: 10px;
+        }
+
+        /* Mobile Responsiveness */
+        @media (max-width: 768px) {
+            .sidebar {
+                position: absolute;
+                height: 100%;
+                transform: translateX(-100%);
+            }
+            .sidebar.open { transform: translateX(0); }
+            .hamburger { display: block; }
+            .window-container { padding: 10px; }
+            .mac-window { border-radius: 6px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Sidebar -->
+    <nav class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <span class="brand">DS Lab Programs</span>
+            <button class="hamburger" id="closeSidebar" style="display:none; font-size:1rem;">✕</button>
+        </div>
+        <ul class="program-list" id="programList">
+            <!-- Items injected by JS -->
+        </ul>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <header class="top-bar">
+            <div style="display:flex; align-items:center; gap:15px;">
+                <button class="hamburger" id="openSidebar">☰</button>
+                <h2 id="currentTitle" style="font-size:1.1rem; margin:0;">Select a Program</h2>
+            </div>
+            <button class="action-btn" onclick="downloadImage()">Download Image 📸</button>
+        </header>
+
+        <div class="window-container" id="windowContainer">
+            <div class="mac-window" id="captureTarget">
+                <div class="window-header">
+                    <div class="dots">
+                        <div class="dot red"></div>
+                        <div class="dot yellow"></div>
+                        <div class="dot green"></div>
+                    </div>
+                    <div class="filename" id="filenameLabel">program.c</div>
+                </div>
+                <div class="code-area" id="codeDisplay">
+                    <!-- Code injected here -->
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // --- 1. Program Data ---
+        const programs = [
+            {
+                id: '1a', title: '1a. Stack using Arrays',
+                code: `#include <stdio.h>
+#include <conio.h>
+#include <stdlib.h>
+#define MAX 5
+
+int s[MAX], top = -1;
+
+void push() {
+    int item;
+    if (top == MAX - 1) { printf("Stack Full\\n"); return; }
+    printf("Enter item: ");
+    scanf("%d", &item);
+    s[++top] = item;
+    printf("%d pushed\\n", item);
+}
+
+void pop() {
+    if (top == -1) { printf("Stack Empty\\n"); return; }
+    printf("Popped: %d\\n", s[top--]);
+}
+
+void display() {
+    int i;
+    if (top == -1) { printf("Stack Empty\\n"); return; }
+    printf("Stack: ");
+    for (i = top; i >= 0; i--) printf("%d ", s[i]);
+    printf("\\n");
+}
+
+void main() {
+    int ch;
+    clrscr();
+    while (1) {
+        printf("\\n1.Push 2.Pop 3.Display 4.Exit\\nEnter choice: ");
+        scanf("%d", &ch);
+        switch (ch) {
+            case 1: push(); break;
+            case 2: pop(); break;
+            case 3: display(); break;
+            case 4: exit(0);
+            default: printf("Invalid choice\\n");
+        }
+    }
+}`
+            },
+            {
+                id: '1b', title: '1b. Queue using Arrays',
+                code: `#include <stdio.h>
+#include <conio.h>
+#include <stdlib.h>
+#define MAX 5
+
+int q[MAX], f = 0, r = -1;
+
+void insert() {
+    int item;
+    if (r == MAX - 1) { printf("Queue Full\\n"); return; }
+    printf("Enter item: ");
+    scanf("%d", &item);
+    q[++r] = item;
+}
+
+void delete() {
+    if (f > r) { printf("Queue Empty\\n"); return; }
+    printf("Deleted: %d\\n", q[f++]);
+    if (f > r) { f = 0; r = -1; }
+}
+
+void display() {
+    int i;
+    if (f > r) { printf("Queue Empty\\n"); return; }
+    printf("Queue: ");
+    for (i = f; i <= r; i++) printf("%d ", q[i]);
+    printf("\\n");
+}
+
+void main() {
+    int ch;
+    clrscr();
+    while (1) {
+        printf("\\n1.Insert 2.Delete 3.Display 4.Exit\\nEnter choice: ");
+        scanf("%d", &ch);
+        switch (ch) {
+            case 1: insert(); break;
+            case 2: delete(); break;
+            case 3: display(); break;
+            case 4: exit(0);
+        }
+    }
+}`
+            },
+            {
+                id: '2a', title: '2a. Tower of Hanoi',
+                code: `#include <stdio.h>
+#include <conio.h>
+
+void tower(int n, char s, char d, char t) {
+    if (n == 0) return;
+    tower(n - 1, s, t, d);
+    printf("Move disk %d from %c to %c\\n", n, s, d);
+    tower(n - 1, t, d, s);
+}
+
+void main() {
+    int n;
+    clrscr();
+    printf("Enter number of disks: ");
+    scanf("%d", &n);
+    tower(n, 'S', 'D', 'T');
+    getch();
+}`
+            },
+            {
+                id: '2b', title: '2b. Insertion Sort',
+                code: `#include <stdio.h>
+#include <conio.h>
+
+void main() {
+    int a[20], n, i, j, val;
+    clrscr();
+    printf("Enter size: ");
+    scanf("%d", &n);
+    printf("Enter elements: ");
+    for (i = 0; i < n; i++) scanf("%d", &a[i]);
+
+    for (i = 1; i < n; i++) {
+        val = a[i];
+        j = i - 1;
+        while (j >= 0 && a[j] > val) {
+            a[j + 1] = a[j];
+            j--;
+        }
+        a[j + 1] = val;
+    }
+
+    printf("Sorted Array: ");
+    for (i = 0; i < n; i++) printf("%d ", a[i]);
+    getch();
+}`
+            },
+            {
+                id: '3', title: '3. Infix to Prefix',
+                code: `#include <stdio.h>
+#include <conio.h>
+#include <string.h>
+#include <ctype.h>
+
+char s[50], infix[50], post[50];
+int top = -1;
+
+void push(char c) { s[++top] = c; }
+char pop() { return s[top--]; }
+
+int prec(char c) {
+    if (c == '^') return 3;
+    if (c == '*' || c == '/') return 2;
+    if (c == '+' || c == '-') return 1;
+    return 0;
+}
+
+void main() {
+    int i, j = 0, len;
+    char sym, temp;
+    clrscr();
+    printf("Enter Infix: ");
+    scanf("%s", infix);
+    
+    len = strlen(infix);
+    for (i = 0; i < len / 2; i++) {
+        temp = infix[i]; infix[i] = infix[len - i - 1]; infix[len - i - 1] = temp;
+    }
+    for (i = 0; i < len; i++) {
+        if (infix[i] == '(') infix[i] = ')';
+        else if (infix[i] == ')') infix[i] = '(';
+    }
+
+    push('#');
+    for (i = 0; i < len; i++) {
+        sym = infix[i];
+        if (isalnum(sym)) post[j++] = sym;
+        else if (sym == '(') push(sym);
+        else if (sym == ')') {
+            while (s[top] != '(') post[j++] = pop();
+            pop();
+        } else {
+            while (prec(s[top]) >= prec(sym)) post[j++] = pop();
+            push(sym);
+        }
+    }
+    while (top > 0) post[j++] = pop();
+    post[j] = '\\0';
+
+    printf("Prefix: ");
+    for (i = strlen(post) - 1; i >= 0; i--) printf("%c", post[i]);
+    getch();
+}`
+            },
+            {
+                id: '4', title: '4. Deque (LL)',
+                code: `#include <stdio.h>
+#include <conio.h>
+#include <stdlib.h>
+
+struct node { int data; struct node *next; };
+typedef struct node* NODE;
+
+NODE getnode() { return (NODE)malloc(sizeof(struct node)); }
+
+NODE insert_front(NODE head) {
+    NODE temp = getnode();
+    printf("Data: "); scanf("%d", &temp->data);
+    temp->next = head;
+    return temp;
+}
+
+NODE insert_rear(NODE head) {
+    NODE temp = getnode(), cur = head;
+    printf("Data: "); scanf("%d", &temp->data);
+    temp->next = NULL;
+    if (!head) return temp;
+    while (cur->next) cur = cur->next;
+    cur->next = temp;
+    return head;
+}
+
+NODE delete_front(NODE head) {
+    NODE temp = head;
+    if (!head) { printf("Empty\\n"); return NULL; }
+    printf("Deleted: %d\\n", head->data);
+    head = head->next;
+    free(temp);
+    return head;
+}
+
+NODE delete_rear(NODE head) {
+    NODE cur = head, prev = NULL;
+    if (!head) { printf("Empty\\n"); return NULL; }
+    while (cur->next) { prev = cur; cur = cur->next; }
+    printf("Deleted: %d\\n", cur->data);
+    if (prev) prev->next = NULL; else head = NULL;
+    free(cur);
+    return head;
+}
+
+void display(NODE head) {
+    if (!head) printf("Empty");
+    while (head) { printf("%d->", head->data); head = head->next; }
+    printf("\\n");
+}
+
+void main() {
+    int ch, sub;
+    NODE head = NULL;
+    clrscr();
+    while (1) {
+        printf("\\n1.Entry Restricted 2.Exit Restricted 3.Display 4.Exit: ");
+        scanf("%d", &ch);
+        switch (ch) {
+            case 1:
+                printf("1.Ins Rear 2.Del Front 3.Del Rear: "); scanf("%d", &sub);
+                if (sub == 1) head = insert_rear(head);
+                else if (sub == 2) head = delete_front(head);
+                else if (sub == 3) head = delete_rear(head);
+                break;
+            case 2:
+                printf("1.Del Front 2.Ins Front 3.Ins Rear: "); scanf("%d", &sub);
+                if (sub == 1) head = delete_front(head);
+                else if (sub == 2) head = insert_front(head);
+                else if (sub == 3) head = insert_rear(head);
+                break;
+            case 3: display(head); break;
+            case 4: exit(0);
+        }
+    }
+}`
+            },
+            {
+                id: '5', title: '5. Circular LL',
+                code: `#include <stdio.h>
+#include <stdlib.h>
+#include <conio.h>
+
+struct node { int data; struct node *link; };
+typedef struct node *NODE;
+
+NODE getnode() { return (NODE)malloc(sizeof(struct node)); }
+
+void insert_pos(NODE head, int pos) {
+    NODE temp, cur = head;
+    int i;
+    temp = getnode();
+    printf("Enter data: "); scanf("%d", &temp->data);
+    for (i = 0; i < pos - 1; i++) {
+        cur = cur->link;
+        if (cur == head) { printf("Invalid pos\\n"); return; }
+    }
+    temp->link = cur->link;
+    cur->link = temp;
+}
+
+void delete_pos(NODE head, int pos) {
+    NODE cur = head, temp;
+    int i;
+    if (head->link == head) { printf("Empty\\n"); return; }
+    for (i = 0; i < pos - 1; i++) {
+        cur = cur->link;
+        if (cur->link == head) { printf("Invalid pos\\n"); return; }
+    }
+    temp = cur->link;
+    printf("Deleted: %d\\n", temp->data);
+    cur->link = temp->link;
+    free(temp);
+}
+
+void display(NODE head) {
+    NODE temp = head->link;
+    if (temp == head) { printf("Empty\\n"); return; }
+    while (temp != head) { printf("%d->", temp->data); temp = temp->link; }
+    printf("\\n");
+}
+
+void main() {
+    int ch, pos;
+    NODE head = getnode();
+    head->link = head;
+    clrscr();
+    while (1) {
+        printf("\\n1.InsFront 2.InsRear 3.InsPos 4.DelFront 5.DelRear 6.DelPos 7.Disp 8.Exit\\nChoice: ");
+        scanf("%d", &ch);
+        switch(ch) {
+            case 1: insert_pos(head, 1); break;
+            case 2: // Find count for rear
+                { int c=1; NODE t=head->link; while(t!=head){c++; t=t->link;} insert_pos(head, c); } break;
+            case 3: printf("Pos: "); scanf("%d", &pos); insert_pos(head, pos); break;
+            case 4: delete_pos(head, 1); break;
+            case 5: // Find count for rear
+                { int c=0; NODE t=head->link; while(t!=head){c++; t=t->link;} delete_pos(head, c); } break;
+            case 6: printf("Pos: "); scanf("%d", &pos); delete_pos(head, pos); break;
+            case 7: display(head); break;
+            case 8: exit(0);
+        }
+    }
+}`
+            },
+            {
+                id: '6', title: '6. Doubly LL',
+                code: `#include <stdio.h>
+#include <conio.h>
+#include <stdlib.h>
+
+struct node { int data; struct node *L, *R; };
+typedef struct node* NODE;
+
+NODE getnode() { return (NODE)malloc(sizeof(struct node)); }
+
+NODE insert(NODE head, int pos) {
+    NODE temp = getnode(), cur = head;
+    int i;
+    printf("Data: "); scanf("%d", &temp->data);
+    if (pos == 1) {
+        temp->L = NULL; temp->R = head;
+        if (head) head->L = temp;
+        return temp;
+    }
+    for (i = 1; i < pos - 1 && cur; i++) cur = cur->R;
+    if (!cur) { printf("Invalid\\n"); return head; }
+    temp->R = cur->R; temp->L = cur;
+    if (cur->R) cur->R->L = temp;
+    cur->R = temp;
+    return head;
+}
+
+NODE del(NODE head, int pos) {
+    NODE cur = head;
+    int i;
+    if (!head) { printf("Empty\\n"); return NULL; }
+    if (pos == 1) {
+        head = head->R;
+        if (head) head->L = NULL;
+        printf("Deleted: %d\\n", cur->data); free(cur);
+        return head;
+    }
+    for (i = 1; i < pos && cur; i++) cur = cur->R;
+    if (!cur) { printf("Invalid\\n"); return head; }
+    cur->L->R = cur->R;
+    if (cur->R) cur->R->L = cur->L;
+    printf("Deleted: %d\\n", cur->data); free(cur);
+    return head;
+}
+
+void display(NODE head) {
+    if (!head) printf("Empty");
+    while (head) { printf("%d->", head->data); head = head->R; }
+    printf("\\n");
+}
+
+void main() {
+    int ch, pos, c;
+    NODE head = NULL;
+    clrscr();
+    while (1) {
+        printf("\\n1.InsFront 2.InsRear 3.InsPos 4.DelFront 5.DelRear 6.DelPos 7.Disp 8.Exit\\nChoice: ");
+        scanf("%d", &ch);
+        switch(ch) {
+            case 1: head = insert(head, 1); break;
+            case 2: 
+                c = 1; NODE t = head; while (t) { c++; t = t->R; } 
+                head = insert(head, c); break;
+            case 3: printf("Pos: "); scanf("%d", &pos); head = insert(head, pos); break;
+            case 4: head = del(head, 1); break;
+            case 5: 
+                c = 0; t = head; while (t) { c++; t = t->R; } 
+                head = del(head, c); break;
+            case 6: printf("Pos: "); scanf("%d", &pos); head = del(head, pos); break;
+            case 7: display(head); break;
+            case 8: exit(0);
+        }
+    }
+}`
+            },
+            {
+                id: '7', title: '7. Binary Tree',
+                code: `#include <stdio.h>
+#include <conio.h>
+#include <stdlib.h>
+
+struct node { int data; struct node *l, *r; };
+typedef struct node* NODE;
+
+NODE create() {
+    NODE n;
+    int x;
+    printf("Enter data (-1 for NULL): ");
+    scanf("%d", &x);
+    if (x == -1) return NULL;
+    n = (NODE)malloc(sizeof(struct node));
+    n->data = x;
+    printf("Left of %d:\\n", x); n->l = create();
+    printf("Right of %d:\\n", x); n->r = create();
+    return n;
+}
+
+void pre(NODE r) { if(r) { printf("%d ", r->data); pre(r->l); pre(r->r); } }
+void in(NODE r) { if(r) { in(r->l); printf("%d ", r->data); in(r->r); } }
+void post(NODE r) { if(r) { post(r->l); post(r->r); printf("%d ", r->data); } }
+
+void main() {
+    NODE root;
+    clrscr();
+    root = create();
+    printf("\\nPreorder: "); pre(root);
+    printf("\\nInorder: "); in(root);
+    printf("\\nPostorder: "); post(root);
+    getch();
+}`
+            },
+            {
+                id: '8', title: '8. Binary Search Tree',
+                code: `#include <stdio.h>
+#include <conio.h>
+#include <stdlib.h>
+
+struct node { int data; struct node *l, *r; };
+typedef struct node* NODE;
+
+NODE insert(NODE root, int item) {
+    if (!root) {
+        NODE temp = (NODE)malloc(sizeof(struct node));
+        temp->data = item; temp->l = temp->r = NULL;
+        return temp;
+    }
+    if (item < root->data) root->l = insert(root->l, item);
+    else root->r = insert(root->r, item);
+    return root;
+}
+
+NODE findMin(NODE root) {
+    while (root->l) root = root->l;
+    return root;
+}
+
+NODE del(NODE root, int item) {
+    NODE temp;
+    if (!root) return NULL;
+    if (item < root->data) root->l = del(root->l, item);
+    else if (item > root->data) root->r = del(root->r, item);
+    else {
+        if (!root->l) { temp = root->r; free(root); return temp; }
+        else if (!root->r) { temp = root->l; free(root); return temp; }
+        temp = findMin(root->r);
+        root->data = temp->data;
+        root->r = del(root->r, temp->data);
+    }
+    return root;
+}
+
+void inorder(NODE root) { if (root) { inorder(root->l); printf("%d ", root->data); inorder(root->r); } }
+
+void main() {
+    NODE root = NULL;
+    int ch, item;
+    clrscr();
+    while (1) {
+        printf("\\n1.Insert 2.Delete 3.Inorder 4.Exit: ");
+        scanf("%d", &ch);
+        switch (ch) {
+            case 1: printf("Data: "); scanf("%d", &item); root = insert(root, item); break;
+            case 2: printf("Data: "); scanf("%d", &item); root = del(root, item); break;
+            case 3: inorder(root); break;
+            case 4: exit(0);
+        }
+    }
+}`
+            },
+            {
+                id: '9', title: '9. Expression Tree',
+                code: `#include <stdio.h>
+#include <conio.h>
+#include <stdlib.h>
+#include <ctype.h>
+#include <math.h>
+
+struct node { char data; struct node *l, *r; };
+typedef struct node* NODE;
+NODE stack[20];
+int top = -1;
+
+void push(NODE n) { stack[++top] = n; }
+NODE pop() { return stack[top--]; }
+
+float eval(NODE r) {
+    float x, y;
+    if (isdigit(r->data)) return r->data - '0';
+    x = eval(r->l);
+    y = eval(r->r);
+    switch (r->data) {
+        case '+': return x + y;
+        case '-': return x - y;
+        case '*': return x * y;
+        case '/': return x / y;
+        case '^': return pow(x, y);
+    }
+    return 0;
+}
+
+void main() {
+    char post[50];
+    int i;
+    NODE temp;
+    clrscr();
+    printf("Enter Postfix: "); scanf("%s", post);
+    for (i = 0; post[i] != '\\0'; i++) {
+        temp = (NODE)malloc(sizeof(struct node));
+        temp->data = post[i]; temp->l = temp->r = NULL;
+        if (isalnum(post[i])) push(temp);
+        else {
+            temp->r = pop(); temp->l = pop();
+            push(temp);
+        }
+    }
+    printf("Result: %.2f\\n", eval(stack[0]));
+    getch();
+}`
+            },
+            {
+                id: '10', title: '10. Right In-Threaded Tree',
+                code: `#include <stdio.h>
+#include <conio.h>
+#include <stdlib.h>
+
+struct node { int data; struct node *l, *r; int rt; };
+typedef struct node* NODE;
+
+NODE create(NODE head, int item) {
+    NODE temp, cur = head->l;
+    temp = (NODE)malloc(sizeof(struct node));
+    temp->data = item; temp->rt = 1;
+    if (!cur) { head->l = temp; temp->l = NULL; temp->r = head; return head; }
+    while (1) {
+        if (item < cur->data) {
+            if (cur->l) cur = cur->l;
+            else { cur->l = temp; temp->l = NULL; temp->r = cur; return head; }
+        } else {
+            if (cur->rt == 0) cur = cur->r;
+            else { temp->r = cur->r; cur->r = temp; cur->rt = 0; temp->l = NULL; return head; }
+        }
+    }
+}
+
+void inorder(NODE head) {
+    NODE temp = head->l;
+    if (!temp) { printf("Empty"); return; }
+    while (temp->l) temp = temp->l;
+    while (temp != head) {
+        printf("%d ", temp->data);
+        if (temp->rt) temp = temp->r;
+        else { temp = temp->r; while (temp->l) temp = temp->l; }
+    }
+}
+
+void main() {
+    NODE head = (NODE)malloc(sizeof(struct node));
+    int i, n, item;
+    head->l = NULL; head->r = head; head->rt = 0;
+    clrscr();
+    printf("Num nodes: "); scanf("%d", &n);
+    for (i = 0; i < n; i++) {
+        printf("Data: "); scanf("%d", &item);
+        head = create(head, item);
+    }
+    printf("Inorder: "); inorder(head);
+    getch();
+}`
+            },
+            {
+                id: '11', title: '11. Hash Table',
+                code: `#include <stdio.h>
+#include <conio.h>
+
+void main() {
+    int a[20], h[10] = {0}, n, i, k;
+    clrscr();
+    printf("Num elements: "); scanf("%d", &n);
+    printf("Enter elements: ");
+    for (i = 0; i < n; i++) {
+        scanf("%d", &a[i]);
+        k = a[i] % 10;
+        h[k] = a[i];
+    }
+    printf("Hash Table:\\n");
+    for (i = 0; i < 10; i++) {
+        if (h[i] != 0) printf("Idx %d: %d\\n", i, h[i]);
+    }
+    getch();
+}`
+            },
+            {
+                id: '12', title: '12. Hash Open Addr',
+                code: `#include <stdio.h>
+#include <conio.h>
+
+void main() {
+    int h[10], n, i, j, val, key;
+    for(i=0; i<10; i++) h[i] = -1;
+    clrscr();
+    printf("Num elements: "); scanf("%d", &n);
+    printf("Enter elements: ");
+    for (i = 0; i < n; i++) {
+        scanf("%d", &val);
+        key = val % 10;
+        if (h[key] == -1) h[key] = val;
+        else {
+            j = (key + 1) % 10;
+            while (j != key) {
+                if (h[j] == -1) { h[j] = val; break; }
+                j = (j + 1) % 10;
+            }
+        }
+    }
+    printf("Hash Table (Open Addressing):\\n");
+    for (i = 0; i < 10; i++) {
+        if (h[i] != -1) printf("Idx %d: %d\\n", i, h[i]);
+    }
+    getch();
+}`
+            },
+            {
+                id: '13', title: '13. File Struct',
+                code: `#include <stdio.h>
+#include <conio.h>
+#include <stdlib.h>
+
+struct emp { int id; char name[20]; };
+
+void main() {
+    FILE *fp;
+    struct emp e[10], temp;
+    int i, n;
+    clrscr();
+    fp = fopen("data.txt", "w");
+    printf("Enter num records: "); scanf("%d", &n);
+    for (i = 0; i < n; i++) {
+        printf("Enter ID Name: ");
+        scanf("%d%s", &e[i].id, e[i].name);
+    }
+    fwrite(e, sizeof(struct emp), n, fp);
+    fclose(fp);
+
+    fp = fopen("data.txt", "r");
+    printf("\\nRead from file:\\n");
+    while (fread(&temp, sizeof(struct emp), 1, fp)) {
+        printf("%d %s\\n", temp.id, temp.name);
+    }
+    fclose(fp);
+    getch();
+}`
+            },
+            {
+                id: '14', title: '14. File Compare',
+                code: `#include <stdio.h>
+#include <conio.h>
+#include <stdlib.h>
+
+void main() {
+    FILE *f1, *f2, *f3;
+    char c1, c2, ch;
+    clrscr();
+    
+    // Create dummy files for testing
+    f1 = fopen("f1.txt", "w"); fprintf(f1, "Hello World"); fclose(f1);
+    f2 = fopen("f2.txt", "w"); fprintf(f2, "Hello C"); fclose(f2);
+
+    f1 = fopen("f1.txt", "r");
+    f2 = fopen("f2.txt", "r");
+    f3 = fopen("f3.txt", "w");
+
+    if (!f1 || !f2 || !f3) { printf("Error"); exit(0); }
+
+    while ((c1 = getc(f1)) != EOF && (c2 = getc(f2)) != EOF) {
+        if (c1 != c2) putc(c2, f3);
+    }
+
+    fclose(f1); fclose(f2); fclose(f3);
+
+    printf("Differences (from file 3): ");
+    f3 = fopen("f3.txt", "r");
+    while ((ch = getc(f3)) != EOF) printf("%c", ch);
+    fclose(f3);
+    getch();
+}`
+            }
+        ];
+
+        // --- 2. Logic & Coloring ---
+
+        const listEl = document.getElementById('programList');
+        const codeDisplay = document.getElementById('codeDisplay');
+        const titleEl = document.getElementById('currentTitle');
+        const fileLabel = document.getElementById('filenameLabel');
+        const sidebar = document.getElementById('sidebar');
+        const hamburger = document.getElementById('openSidebar');
+        const closeBtn = document.getElementById('closeSidebar');
+
+        // Syntax Highlighting Engine
+        function highlightCode(code) {
+            const lines = code.split('\n');
+            let output = '';
+
+            lines.forEach((line, index) => {
+                const lineNum = `<span class="line-num">${index + 1}</span>`;
+                
+                // 1. Escape HTML special characters FIRST
+                let safeLine = line
+                    .replace(/&/g, "&amp;")
+                    .replace(/</g, "&lt;")
+                    .replace(/>/g, "&gt;");
+
+                // 2. Extract Strings and Comments to placeholders to prevent regex collisions
+                const placeholders = [];
+                
+                // Extract Strings ("...")
+                safeLine = safeLine.replace(/("[^"]*")/g, (match) => {
+                    placeholders.push(`<span class="token-string">${match}</span>`);
+                    return `___PH${placeholders.length - 1}___`;
+                });
+
+                // Extract Comments (//...)
+                safeLine = safeLine.replace(/(\/\/.*$)/g, (match) => {
+                    placeholders.push(`<span class="token-comment">${match}</span>`);
+                    return `___PH${placeholders.length - 1}___`;
+                });
+
+                // 3. Apply Syntax Highlighting to the rest
+                let processed = safeLine
+                    // Directives (#...)
+                    .replace(/^(#\w+)/g, '<span class="token-directive">$1</span>')
+                    // Headers (<...>)
+                    .replace(/(&lt;\w+\.h&gt;)/g, '<span class="token-header">$1</span>')
+                    // Keywords
+                    .replace(/\b(if|else|while|for|return|switch|case|break|default|typedef|struct)\b/g, '<span class="token-keyword">$1</span>')
+                    // Types
+                    .replace(/\b(int|void|char|float|FILE|NODE)\b/g, '<span class="token-type">$1</span>')
+                    // Functions
+                    .replace(/\b(main|printf|scanf|clrscr|getch|malloc|free|exit|push|pop|display|insert|delete|create|inorder|preorder|postorder|fopen|fclose|fwrite|fread|strlen|isalnum|isdigit|pow|getc|putc|fprintf)\b/g, '<span class="token-func">$1</span>')
+                    // Numbers
+                    .replace(/\b(\d+)\b/g, '<span class="token-number">$1</span>');
+
+                // 4. Restore placeholders
+                placeholders.forEach((html, i) => {
+                    processed = processed.replace(`___PH${i}___`, html);
+                });
+
+                output += `<div>${lineNum}${processed}</div>`;
+            });
+            return output;
+        }
+
+        function loadProgram(id) {
+            const prog = programs.find(p => p.id === id);
+            if(!prog) return;
+
+            // Update Active State
+            document.querySelectorAll('.program-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(`btn-${id}`).classList.add('active');
+
+            // Update Content
+            titleEl.textContent = prog.title;
+            fileLabel.textContent = prog.title.replace(/\s+/g, '_') + '.c';
+            codeDisplay.innerHTML = highlightCode(prog.code);
+
+            // Close sidebar on mobile
+            if (window.innerWidth <= 768) {
+                sidebar.classList.remove('open');
+            }
+        }
+
+        function init() {
+            // Build Sidebar
+            programs.forEach(prog => {
+                const li = document.createElement('li');
+                const btn = document.createElement('button');
+                btn.className = 'program-btn';
+                btn.id = `btn-${prog.id}`;
+                btn.textContent = prog.title;
+                btn.onclick = () => loadProgram(prog.id);
+                li.appendChild(btn);
+                listEl.appendChild(li);
+            });
+
+            // Load first program
+            loadProgram('1a');
+        }
+
+        // --- 3. Events ---
+
+        hamburger.onclick = () => sidebar.classList.add('open');
+        closeBtn.onclick = () => sidebar.classList.remove('open');
+        
+        // Close sidebar if clicking outside on mobile
+        document.addEventListener('click', (e) => {
+            if (window.innerWidth <= 768 && 
+                sidebar.classList.contains('open') && 
+                !sidebar.contains(e.target) && 
+                e.target !== hamburger) {
+                sidebar.classList.remove('open');
+            }
+        });
+
+        function downloadImage() {
+            const target = document.getElementById('captureTarget');
+            // Use html2canvas
+            html2canvas(target, {
+                backgroundColor: null, // Transparent bg if possible, or keeps element bg
+                scale: 2 // High res
+            }).then(canvas => {
+                const link = document.createElement('a');
+                link.download = `${titleEl.textContent.trim().replace(/\s+/g,'_')}.png`;
+                link.href = canvas.toDataURL();
+                link.click();
+            }).catch(err => {
+                alert("Error generating image. Make sure you are connected to the internet to load the html2canvas library.");
+                console.error(err);
+            });
+        }
+
+        // Run
+        init();
+
+    </script>
+</body>
+</html>
